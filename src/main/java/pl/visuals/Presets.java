@@ -32,8 +32,13 @@ public class Presets {
             "minecraft:damage_indicator",
             "minecraft:cloud",
             "minecraft:note",
-            "minecraft:firework"
+            "minecraft:firework",
+            "minecraft:snowflake",
+            "minecraft:ash",
+            "minecraft:glow"
     };
+
+    public static final String[] LAYOUTS = {"cards", "columns"};
 
     public static final String[] CROSSHAIRS = {"cross", "dot", "cross_dot", "circle", "square"};
 

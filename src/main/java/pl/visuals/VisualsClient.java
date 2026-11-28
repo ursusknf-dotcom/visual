@@ -1,6 +1,7 @@
 package pl.visuals;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -36,8 +37,11 @@ public class VisualsClient implements ClientModInitializer {
 
         HudRenderCallback.EVENT.register((ctx, tickCounter) -> HitHud.render(ctx));
 
+        ClientLifecycleEvents.CLIENT_STOPPING.register(Features::restore);
+
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             HitEffects.tick(mc);
+            Features.tick(mc);
 
             while (openKey.wasPressed()) {
                 if (mc.currentScreen == null) {

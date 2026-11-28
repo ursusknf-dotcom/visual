@@ -1,7 +1,7 @@
 {
-  "required": true,
+  "required": false,
   "package": "pl.visuals.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["OverlayTextureMixin", "InGameHudMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": ["OverlayTextureMixin", "InGameHudMixin", "GameRendererMixin", "SimpleOptionAccessor"],
+  "injectors": { "defaultRequire": 0 }
 }

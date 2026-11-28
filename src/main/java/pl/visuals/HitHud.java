@@ -34,6 +34,7 @@ public class HitHud {
         }
 
         renderTarget(ctx, mc, cfg, w, h, now);
+        HudModules.render(ctx, mc, cfg, w, h, now);
     }
 
     private static void flash(DrawContext ctx, boolean on, String color, int alpha, int dur,

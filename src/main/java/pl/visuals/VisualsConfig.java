@@ -15,14 +15,37 @@ public class VisualsConfig {
     private static VisualsConfig instance;
 
     public boolean enabled = true;
-    public HitColor hitColor = new HitColor();
-    public HitSound hitSound = new HitSound();
-    public Particles particles = new Particles();
+
+    // combat
     public HitMarker hitMarker = new HitMarker();
-    public ScreenFlash screenFlash = new ScreenFlash();
-    public Crosshair crosshair = new Crosshair();
-    public TargetHud targetHud = new TargetHud();
+    public DamageNumbers damageNumbers = new DamageNumbers();
+    public Particles particles = new Particles();
+    public TargetEsp targetEsp = new TargetEsp();
     public Kill kill = new Kill();
+    public HitColor hitColor = new HitColor();
+    public ScreenFlash screenFlash = new ScreenFlash();
+    // hud
+    public HudStyle hudStyle = new HudStyle();
+    public TargetHud targetHud = new TargetHud();
+    public Watermark watermark = new Watermark();
+    public Island island = new Island();
+    public Potions potions = new Potions();
+    public Combo combo = new Combo();
+    public CooldownRing cooldownRing = new CooldownRing();
+    public Crosshair crosshair = new Crosshair();
+    // animations
+    public HurtCam hurtCam = new HurtCam();
+    // sound
+    public HitSound hitSound = new HitSound();
+    // world
+    public JumpCircles jumpCircles = new JumpCircles();
+    public JumpParticles jumpParticles = new JumpParticles();
+    public Ambient ambient = new Ambient();
+    public Trails trails = new Trails();
+    public Halo halo = new Halo();
+    public Fullbright fullbright = new Fullbright();
+    // client
+    public GuiCfg gui = new GuiCfg();
 
     public static class HitColor {
         public boolean enabled = true;
@@ -67,7 +90,7 @@ public class VisualsConfig {
     public static class Crosshair {
         public boolean enabled = false;
         public boolean hideVanilla = true;
-        public String style = "cross"; // cross, dot, cross_dot, circle, square
+        public String style = "cross";
         public String color = "#00FF88";
         public int alpha = 255;
         public boolean outline = true;
@@ -115,6 +138,111 @@ public class VisualsConfig {
         public int flashDurationMs = 200;
     }
 
+    public static class DamageNumbers {
+        public boolean enabled = false;
+        public String color = "#FFD84D";
+        public int durationMs = 900;
+        public int rise = 24;
+        public boolean decimals = false;
+    }
+
+    public static class TargetEsp {
+        public boolean enabled = false;
+        public int durationMs = 3000;
+    }
+
+    public static class HudStyle {
+        public boolean enabled = true;
+        public String accent = "#4F8DFF";
+        public int bgAlpha = 150;
+        public boolean rounded = true;
+    }
+
+    public static class Watermark {
+        public boolean enabled = false;
+        public String text = "Hit Visuals";
+        public boolean showFps = true;
+        public int xPercent = 1;
+        public int yPercent = 1;
+    }
+
+    public static class Island {
+        public boolean enabled = false;
+        public boolean showFps = true;
+        public boolean showPing = true;
+    }
+
+    public static class Potions {
+        public boolean enabled = false;
+        public boolean right = false;
+        public int yPercent = 30;
+    }
+
+    public static class Combo {
+        public boolean enabled = false;
+        public int timeoutMs = 2500;
+        public boolean resetOnHurt = true;
+        public int xPercent = 50;
+        public int yPercent = 62;
+        public int scale = 150;
+        public String color = "#FFFFFF";
+    }
+
+    public static class CooldownRing {
+        public boolean enabled = false;
+        public int radius = 14;
+        public int thickness = 2;
+        public boolean hideWhenReady = true;
+        public String color = "#4F8DFF";
+    }
+
+    public static class HurtCam {
+        public boolean enabled = false;
+    }
+
+    public static class JumpCircles {
+        public boolean enabled = false;
+        public String particle = "minecraft:end_rod";
+        public float radius = 0.6f;
+        public int count = 24;
+    }
+
+    public static class JumpParticles {
+        public boolean enabled = false;
+        public String particle = "minecraft:cloud";
+        public int count = 10;
+    }
+
+    public static class Ambient {
+        public boolean enabled = false;
+        public String particle = "minecraft:end_rod";
+        public int rate = 2;
+        public int radius = 10;
+    }
+
+    public static class Trails {
+        public boolean enabled = false;
+        public String particle = "minecraft:end_rod";
+        public int count = 2;
+    }
+
+    public static class Halo {
+        public boolean enabled = false;
+        public String particle = "minecraft:end_rod";
+        public float radius = 0.4f;
+        public float height = 0.3f;
+        public int points = 12;
+    }
+
+    public static class Fullbright {
+        public boolean enabled = false;
+    }
+
+    public static class GuiCfg {
+        public String layout = "cards";
+        public String accent = "#4F8DFF";
+    }
+
     public static VisualsConfig get() {
         if (instance == null) reload();
         return instance;
@@ -151,6 +279,21 @@ public class VisualsConfig {
         } catch (Exception e) {
             System.err.println("[HitVisuals] Nie udalo sie zapisac configu: " + e);
         }
+    }
+
+    public static int hudAccent() {
+        HudStyle s = get().hudStyle;
+        return s.enabled ? rgb(s.accent, 0x4F8DFF) : 0x4F8DFF;
+    }
+
+    public static int hudBgAlpha() {
+        HudStyle s = get().hudStyle;
+        return s.enabled ? s.bgAlpha : 150;
+    }
+
+    public static int hudRadius() {
+        HudStyle s = get().hudStyle;
+        return (s.enabled && !s.rounded) ? 0 : 4;
     }
 
     public static int rgb(String hex, int fallback) {
