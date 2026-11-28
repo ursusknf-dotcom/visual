@@ -11,14 +11,18 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import org.lwjgl.glfw.GLFW;
+import pl.visuals.gui.VisualsScreen;
 
 public class VisualsClient implements ClientModInitializer {
+    public static KeyBinding openKey;
     private static KeyBinding reloadKey;
 
     @Override
     public void onInitializeClient() {
         VisualsConfig.get();
 
+        openKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.hitvisuals.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.hitvisuals"));
         reloadKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.hitvisuals.reload", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, "category.hitvisuals"));
 
@@ -33,9 +37,16 @@ public class VisualsClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((ctx, tickCounter) -> HitHud.render(ctx));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            HitEffects.tick(mc);
+
+            while (openKey.wasPressed()) {
+                if (mc.currentScreen == null) {
+                    mc.setScreen(new VisualsScreen(null));
+                }
+            }
             while (reloadKey.wasPressed()) {
                 VisualsConfig.reload();
-                ((OverlayTextureExt) mc.gameRenderer.getOverlayTexture()).visuals$reapply();
+                HitEffects.reapplyOverlay();
                 if (mc.player != null) {
                     mc.player.sendMessage(Text.literal("[HitVisuals] Config przeladowany"), true);
                 }

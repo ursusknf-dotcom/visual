@@ -1,58 +1,118 @@
 package pl.visuals;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.registry.Registries;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
 public class HitEffects {
     public static long lastHitMs = 0;
+    public static long hitFlashMs = 0;
+    public static long killFlashMs = 0;
+    public static boolean markerKill = false;
+
+    public static LivingEntity lastTarget;
+    public static long lastTargetMs = 0;
+
+    private static Vec3d lastPos = Vec3d.ZERO;
+    private static float lastHeight = 1f;
+    private static float lastWidth = 0.6f;
+    private static boolean killHandled = true;
     private static final Random RNG = Random.create();
 
     public static void onHit(Entity target) {
         VisualsConfig cfg = VisualsConfig.get();
         if (!cfg.enabled) return;
-        if (!(target instanceof LivingEntity) || !target.isAttackable()) return;
+        if (!(target instanceof LivingEntity living) || !target.isAttackable()) return;
 
-        lastHitMs = System.currentTimeMillis();
-        MinecraftClient mc = MinecraftClient.getInstance();
+        long now = System.currentTimeMillis();
+        lastHitMs = now;
+        hitFlashMs = now;
+        markerKill = false;
+        lastTarget = living;
+        lastTargetMs = now;
+        lastPos = target.getPos();
+        lastHeight = target.getHeight();
+        lastWidth = target.getWidth();
+        killHandled = false;
 
         if (cfg.hitSound.enabled) {
-            Identifier id = Identifier.tryParse(cfg.hitSound.sound);
-            if (id != null) {
-                float pitch = cfg.hitSound.pitch + (RNG.nextFloat() - 0.5f) * 2f * cfg.hitSound.pitchVariation;
-                mc.getSoundManager().play(PositionedSoundInstance.master(
-                        SoundEvent.of(id), pitch, cfg.hitSound.volume));
-            }
+            float pitch = cfg.hitSound.pitch + (RNG.nextFloat() - 0.5f) * 2f * cfg.hitSound.pitchVariation;
+            Presets.playSound(cfg.hitSound.sound, cfg.hitSound.volume, pitch);
         }
 
+        MinecraftClient mc = MinecraftClient.getInstance();
         if (cfg.particles.enabled && mc.world != null) {
-            spawnParticles(mc.world, target, cfg.particles);
+            spawn(mc.world, cfg.particles.particle, cfg.particles.count,
+                    target.getX(), target.getBodyY(0.5), target.getZ(),
+                    target.getWidth() * cfg.particles.spread, cfg.particles.speed);
         }
     }
 
-    private static void spawnParticles(ClientWorld world, Entity target, VisualsConfig.Particles p) {
-        Identifier id = Identifier.tryParse(p.particle);
+    public static void tick(MinecraftClient mc) {
+        if (lastTarget == null) return;
+        long now = System.currentTimeMillis();
+        if (now - lastTargetMs > 6000) {
+            lastTarget = null;
+            return;
+        }
+        if (killHandled) return;
+
+        if (!lastTarget.isDead()) {
+            lastPos = lastTarget.getPos();
+            lastHeight = lastTarget.getHeight();
+            lastWidth = lastTarget.getWidth();
+        } else {
+            killHandled = true;
+            onKill(mc, now);
+        }
+    }
+
+    private static void onKill(MinecraftClient mc, long now) {
+        VisualsConfig cfg = VisualsConfig.get();
+        if (!cfg.enabled || !cfg.kill.enabled) return;
+
+        markerKill = true;
+        lastHitMs = now;
+        killFlashMs = now;
+
+        if (cfg.kill.soundEnabled) {
+            Presets.playSound(cfg.kill.sound, cfg.kill.volume, cfg.kill.pitch);
+        }
+        if (cfg.kill.particlesEnabled && mc.world != null) {
+            spawn(mc.world, cfg.kill.particle, cfg.kill.count,
+                    lastPos.x, lastPos.y + lastHeight * 0.5, lastPos.z, lastWidth * 0.6, 0.25f);
+        }
+    }
+
+    private static void spawn(ClientWorld world, String particleId, int count,
+                              double x, double y, double z, double spread, double speed) {
+        Identifier id = Identifier.tryParse(particleId);
         if (id == null) return;
         ParticleType<?> type = Registries.PARTICLE_TYPE.get(id);
-        if (!(type instanceof ParticleEffect effect)) return; // tylko proste particle (bez parametrow)
+        if (!(type instanceof ParticleEffect effect)) return;
 
-        double w = target.getWidth() * p.spread;
-        for (int i = 0; i < p.count; i++) {
+        for (int i = 0; i < count; i++) {
             world.addParticle(effect,
-                    target.getX() + (RNG.nextDouble() - 0.5) * w * 2,
-                    target.getBodyY(0.3 + RNG.nextDouble() * 0.5),
-                    target.getZ() + (RNG.nextDouble() - 0.5) * w * 2,
-                    (RNG.nextDouble() - 0.5) * p.speed * 2,
-                    RNG.nextDouble() * p.speed,
-                    (RNG.nextDouble() - 0.5) * p.speed * 2);
+                    x + (RNG.nextDouble() - 0.5) * spread * 2,
+                    y + (RNG.nextDouble() - 0.5) * spread,
+                    z + (RNG.nextDouble() - 0.5) * spread * 2,
+                    (RNG.nextDouble() - 0.5) * speed * 2,
+                    RNG.nextDouble() * speed,
+                    (RNG.nextDouble() - 0.5) * speed * 2);
+        }
+    }
+
+    public static void reapplyOverlay() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.gameRenderer != null) {
+            ((OverlayTextureExt) mc.gameRenderer.getOverlayTexture()).visuals$reapply();
         }
     }
 }
