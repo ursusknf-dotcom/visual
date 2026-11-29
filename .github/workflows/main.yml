@@ -5,9 +5,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rozpakuj update.zip
+        with:
+          fetch-depth: 0
+      - name: Rozpakuj zipy z aktualizacjami
         run: |
-          if [ -f update.zip ]; then unzip -o update.zip; fi
+          shopt -s nullglob
+          for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n > zips.txt
+          cat zips.txt
+          while read -r t f; do echo "Rozpakowuje: $f"; unzip -o "$f"; done < zips.txt
+          grep mod_version gradle.properties
           ls src/main/java/pl/visuals/gui
       - uses: actions/setup-java@v4
         with:
@@ -23,4 +29,3 @@ jobs:
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
-            
